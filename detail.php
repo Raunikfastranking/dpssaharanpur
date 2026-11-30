@@ -28,6 +28,47 @@ if (!empty($slug) && !empty($blogData22['data'])) {
     <meta name="description" content="<?= $selectedBlog ? htmlspecialchars($selectedBlog['meta_description']) : 'Blog Detail' ?>">
     <meta name="keywords" content="">
     <?php include "includes/head.php" ?>
+    <style>
+        /* Render CMS rich-text (Google Docs/TinyMCE markup) as authored */
+        .blog-content ul {
+            list-style: disc;
+            padding-left: 48px;
+            margin: 12px 0;
+        }
+
+        .blog-content ol {
+            list-style: decimal;
+            padding-left: 48px;
+            margin: 12px 0;
+        }
+
+        /* Google Docs exports li{white-space:pre} which renders the
+           whitespace between <li> and its <p> as a real line break,
+           pushing the text onto a separate line from the bullet. */
+        .blog-content li {
+            white-space: normal !important;
+        }
+
+        .blog-content li > p {
+            margin: 0 !important;
+        }
+
+        .blog-content table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .blog-content td,
+        .blog-content th {
+            border: 1px solid #d1d5db;
+            padding: 8px;
+        }
+
+        .blog-content img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
 </head>
 
 <body>
@@ -91,9 +132,9 @@ if (!empty($slug) && !empty($blogData22['data'])) {
                     </h1>
 
                     <!-- MAIN DESCRIPTION -->
-                    <p class="text-[#70747F] text-[20px] mb-10">
+                    <div class="blog-content text-[#70747F] text-[20px] mb-10">
                         <?= $selectedBlog['main_description'] ?>
-                    </p>
+                    </div>
 
                     <!-- BLOG SECTIONS -->
                     <?php foreach ($selectedBlog['blogdetails'] as $detail): ?>
@@ -107,9 +148,9 @@ if (!empty($slug) && !empty($blogData22['data'])) {
                                 <?= htmlspecialchars($detail['title']) ?>
                             </h2>
 
-                            <p class="w-[90%] text-[#70747F] text-[20px] mt-2">
+                            <div class="blog-content w-[90%] text-[#70747F] text-[20px] mt-2">
                                 <?= $detail['description'] ?>
-                            </p>
+                            </div>
 
                         </div>
                     <?php endforeach; ?>
