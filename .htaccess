@@ -1,4 +1,5 @@
 RewriteEngine On
+RewriteBase /
 
 <IfModule mod_headers.c>
 Header set Access-Control-Allow-Origin "*"
@@ -16,46 +17,27 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1) [NC]
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# Block direct web access to cache directories
-RewriteRule (^|/)cache/ - [F,L,NC]
-
 # Redirect .php to clean URL (removes the .php extension) - skip proxy URLs
 RewriteCond %{THE_REQUEST} /([^.]+)\.php [NC]
 RewriteCond %{REQUEST_URI} !/proxy/ [NC]
 RewriteRule ^(.+)\.php$ $1 [R=301,L]
 
-# Internally rewrite clean URLs to actual .php files (no .php in the URL)
-# Works in both localhost subfolder and production root.
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME}.php -f
-RewriteRule ^(.+)$ $1.php [L,QSA]
-
-# Friendly URL rewrites
+# Friendly URL rewrites (must run BEFORE the generic clean-URL rule so
+# that e.g. /blog/<slug> is not mistaken for a clean URL of blog.php)
 RewriteRule ^home$ index.php [NC,L]
 RewriteRule ^blog/([A-Za-z0-9-]+)$ detail.php?slug=$1 [NC,L]
 RewriteRule ^view/([A-Za-z0-9-]+)$ detail-view.php?slug=$1 [NC,L]
 
+# Internally rewrite clean URLs to actual .php files (no .php in the URL)
+# Works in both localhost subfolder and production root.
+# Check $1.php against DOCUMENT_ROOT (not REQUEST_FILENAME, which for
+# /blog/<slug> resolves only to /blog and would wrongly match blog.php,
+# causing an infinite .php-appending redirect loop).
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+RewriteRule ^(.+)$ $1.php [L,QSA]
+
 # (Optional) Block direct access to .php files from the URL (if you don't want to allow it)
 # RewriteCond %{REQUEST_URI} \.php$
 # RewriteRule ^ - [F,L]
-
-# --- Performance: gzip compression ---
-<IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json application/xml image/svg+xml
-</IfModule>
-
-# --- Performance: browser caching for static assets ---
-<IfModule mod_expires.c>
-    ExpiresActive On
-    ExpiresByType text/html "access plus 0 seconds"
-    ExpiresByType text/css "access plus 1 week"
-    ExpiresByType application/javascript "access plus 1 week"
-    ExpiresByType image/jpeg "access plus 1 month"
-    ExpiresByType image/png "access plus 1 month"
-    ExpiresByType image/webp "access plus 1 month"
-    ExpiresByType image/svg+xml "access plus 1 month"
-    ExpiresByType image/x-icon "access plus 1 month"
-    ExpiresByType application/pdf "access plus 1 month"
-    ExpiresByType font/woff2 "access plus 1 month"
-</IfModule>
